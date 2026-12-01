@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة شؤون الموظفين والرواتب المتكامل</title>
+    <!-- تحميل خط تجوال العربي الاحترافي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- تحميل مكتبة Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل مكتبة أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            300: '#9fb3c8',
+                            400: '#829ab1',
+                            500: '#627d98',
+                            600: '#486581',
+                            700: '#334e68',
+                            800: '#243b53',
+                            900: '#102a43',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        /* توقيع RAMY MASOUD بخط Monotype Corsiva Bold حجم 14 مع توهج وإضاءة عالية */
+        .signature-glow {
+            font-family: 'Monotype Corsiva', 'Apple Chancery', 'URW Chancery L', cursive;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #ffffff, #fde047, #38bdf8, #6ee7b7, #fde047, #ffffff);
+            background-size: 250% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)) 
+                    drop-shadow(0 0 8px rgba(253, 224, 71, 0.95)) 
+                    drop-shadow(0 0 16px rgba(56, 189, 248, 0.85));
+            animation: signatureShine 3s linear infinite, signaturePulse 2s ease-in-out infinite alternate;
+            display: inline-block;
+            direction: ltr;
+            white-space: nowrap;
+        }
+
+        @keyframes signatureShine {
+            0% { background-position: 0% center; }
+            100% { background-position: 250% center; }
+        }
+
+        @keyframes signaturePulse {
+            0% {
+                filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.8)) 
+                        drop-shadow(0 0 6px rgba(253, 224, 71, 0.85)) 
+                        drop-shadow(0 0 12px rgba(56, 189, 248, 0.7));
+            }
+            100% {
+                filter: drop-shadow(0 0 5px rgba(255, 255, 255, 1)) 
+                        drop-shadow(0 0 12px rgba(253, 224, 71, 1)) 
+                        drop-shadow(0 0 22px rgba(56, 189, 248, 1));
+            }
+        }
+
+        /* تنسيق شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* تنسيقات الطباعة A4 الاحترافية */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+            th, td {
+                border: 1px solid #cbd5e1 !important;
+                padding: 6px 8px !important;
+                font-size: 12px !important;
+            }
+            th {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-navy-700 selection:text-white">
+
+    <!-- شاشة قفل الدخول (PIN/Password Lock Screen) -->
+    <div id="lock-screen" class="fixed inset-0 z-50 bg-navy-900 flex items-center justify-center p-4 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center border border-navy-200">
+            <div class="w-16 h-16 bg-navy-100 text-navy-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+                <i data-lucide="shield-check" class="w-9 h-9"></i>
+            </div>
+            <h1 class="text-2xl font-extrabold text-navy-900 mb-1">نظام شؤون الموظفين</h1>
+            <p class="text-sm text-slate-500 mb-6">يرجى إدخال رمز المرور للدخول إلى لوحة الإدارة</p>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <input type="password" id="login-pin" placeholder="أدخل رمز المرور (الافتراضي: 1234)" 
+                        class="w-full text-center text-xl tracking-widest px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-transparent" required autofocus>
+                </div>
+                <p id="login-error" class="text-red-600 text-sm hidden font-medium">رمز المرور غير صحيح، حاول مرة أخرى.</p>
+                <button type="submit" class="w-full bg-navy-800 hover:bg-navy-900 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-md flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-5 h-5"></i>
+                    <span>تسجيل الدخول</span>
+                </button>
+            </form>
+            <p class="text-xs text-slate-400 mt-6">البيانات محفوظة محلياً بأمان على جهازك مع دعم التصدير السحابي JSON</p>
+        </div>
+    </div>
+
+    <!-- واجهة التطبيق الرئيسية -->
+    <div id="app-container" class="min-h-screen flex flex-col lg:flex-row hidden">
+        
+        <!-- الشريط العلوي للهواتف -->
+        <header class="lg:hidden bg-navy-900 text-white p-4 flex items-center justify-between sticky top-0 z-30 shadow-md">
+            <div class="flex items-center gap-2">
+                <i data-lucide="users" class="w-6 h-6 text-amber-400"></i>
+                <span class="font-bold text-lg">إدارة الموظفين</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="signature-glow">RAMY MASOUD</span>
+                <button id="mobile-menu-btn" class="p-2 rounded-lg bg-navy-800 hover:bg-navy-700">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- القائمة الجانبية (Sidebar) -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-72 bg-navy-900 text-slate-100 transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col justify-between shadow-xl">
+            <div>
+                <!-- شعار النظام مع الاسم المتوهج في أقصى اليسار وبنفس ارتفاع كلمة HR -->
+                <div class="px-4 py-4 border-b border-navy-800 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-navy-900 flex items-center justify-center font-extrabold text-xl shadow shrink-0">
+                            HR
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-white text-sm leading-tight">شؤون الموظفين</h2>
+                            <span class="text-[11px] text-navy-300 block">نظام الإدارة المتكامل</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 mr-auto">
+                        <span class="signature-glow">RAMY MASOUD</span>
+                        <button id="close-sidebar-btn" class="lg:hidden text-navy-300 hover:text-white shrink-0">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- فلتر الشركة النشطة -->
+                <div class="p-4 border-b border-navy-800 bg-navy-950/40">
+                    <label class="block text-xs text-navy-300 mb-1.5 font-medium">تصفية حسب المنشأة / الفرع:</label>
+                    <select id="global-company-filter" onchange="handleGlobalCompanyChange()" class="w-full bg-navy-800 text-white text-sm rounded-lg px-3 py-2 border border-navy-700 focus:outline-none focus:border-amber-400">
+                        <option value="ALL">جميع الشركات والفروع</option>
+                    </select>
+                </div>
+
+                <!-- روابط التنقل -->
+                <nav class="p-3 space-y-1">
+                    <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors bg-navy-800 text-white">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 text-amber-400"></i>
+                        <span>لوحة التحكم والإحصائيات</span>
+                    </button>
+                    <button onclick="navigateTo('employees')" data-nav="employees" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-navy-200 hover:bg-navy-800 hover:text-white transition-colors">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span>دليل الموظفين</span>
+                    </button>
+                    <button onclick="navigateTo('payroll')" data-nav="payroll" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-navy-200 hover:bg-navy-800 hover:text-white transition-colors">
+                        <i data-lucide="banknote" class="w-5 h-5"></i>
+                        <span>الرواتب الشهرية</span>
+                    </button>
+                    <button onclick="navigateTo('leaves')" data-nav="leaves" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-navy-200 hover:bg-navy-800 hover:text-white transition-colors">
+                        <i data-lucide="calendar-off" class="w-5 h-5"></i>
+                        <span>الإجازات والغياب</span>
+                    </button>
+                    <button onclick="navigateTo('custody')" data-nav="custody" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-navy-200 hover:bg-navy-800 hover:text-white transition-colors">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                        <span>العُهد والسلف</span>
+                    </button>
+                    <button onclick="navigateTo('eos')" data-nav="eos" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-navy-200 hover:bg-navy-800 hover:text-white transition-colors">
+                        <i data-lucide="calculator" class="w-5 h-5"></i>
+                        <span>حاسبة نهاية الخدمة</span>
+                    </button>
+                    <button onclick="navigateTo('settings')" data-nav="settings" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-navy-200 hover:bg-navy-800 hover:text-white transition-colors">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                        <span>الإعدادات والنسخ الاحتياطي</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- أزرار التحكم بالحماية أسفل القائمة -->
+            <div class="p-4 border-t border-navy-800 space-y-2">
+                <button onclick="openChangePinModal()" class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-navy-800/80 hover:bg-amber-600/20 text-amber-300 hover:text-amber-200 border border-navy-700 text-xs font-bold transition-colors">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span>تغيير كلمة المرور</span>
+                </button>
+                <button onclick="lockApp()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-red-900/60 text-navy-200 hover:text-red-200 text-sm font-medium transition-colors">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>قفل النظام</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-x-hidden">
+            
+            <!-- زر تغيير كلمة السر السريع -->
+            <div class="flex items-center justify-end gap-3 mb-4 no-print">
+                <button onclick="openChangePinModal()" class="bg-white hover:bg-amber-50 text-navy-800 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span>تغيير كلمة السر</span>
+                </button>
+            </div>
+
+            <!-- 1. قسم لوحة التحكم (Dashboard) -->
+            <section id="sec-dashboard" class="app-section space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-navy-900">لوحة التحكم والملخص التنفيذي</h1>
+                        <p class="text-sm text-slate-500">نظرة شاملة على القوى العاملة، الرواتب، وتنبيهات الوثائق الرسمية</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openEmployeeModal()" class="bg-navy-800 hover:bg-navy-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>إضافة موظف جديد</span>
+                        </button>
+                        <button onclick="navigateTo('payroll')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>إعداد مسير الرواتب</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقات الإحصائيات -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">إجمالي الموظفين النشطين</p>
+                            <h3 id="stat-active-emp" class="text-2xl font-extrabold text-navy-900 mt-1">0</h3>
+                            <p id="stat-total-emp" class="text-xs text-slate-500 mt-1">من أصل 0 مسجلين</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">إجمالي الرواتب الشهرية الثابتة</p>
+                            <h3 id="stat-monthly-salaries" class="text-2xl font-extrabold text-emerald-700 mt-1">0.000 د.ك</h3>
+                            <p class="text-xs text-slate-500 mt-1">الأساسي + البدلات الثابتة</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="wallet" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">إجمالي العُهد والسلف القائمة</p>
+                            <h3 id="stat-active-custody" class="text-2xl font-extrabold text-amber-600 mt-1">0.000 د.ك</h3>
+                            <p class="text-xs text-slate-500 mt-1">المبالغ المتبقية لدى الموظفين</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="briefcase" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase">تنبيهات الوثائق (إقامة/جواز)</p>
+                            <h3 id="stat-alerts-count" class="text-2xl font-extrabold text-rose-600 mt-1">0</h3>
+                            <p class="text-xs text-slate-500 mt-1">تنتهي خلال 60 يوماً أو منتهية</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم التنبيهات الذكية وتوزيع الموظفين -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- تنبيهات انتهاء الإقامات والجوازات -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                                <i data-lucide="bell-ring" class="w-5 h-5 text-rose-500"></i>
+                                <span>تنبيهات انتهاء البطاقة المدنية / الإقامة وجواز السفر</span>
+                            </h2>
+                            <span class="text-xs bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full font-bold">متابعة عاجلة</span>
+                        </div>
+                        <div id="dashboard-alerts-list" class="space-y-3 max-h-80 overflow-y-auto">
+                            <!-- يتم تعبئتها برمجياً -->
+                        </div>
+                    </div>
+
+                    <!-- ملخص توزيع الموظفين حسب الشركات -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+                        <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2 mb-4">
+                            <i data-lucide="building-2" class="w-5 h-5 text-navy-700"></i>
+                            <span>توزيع الموظفين حسب المنشأة</span>
+                        </h2>
+                        <div id="dashboard-companies-summary" class="space-y-3">
+                            <!-- يتم تعبئتها برمجياً -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. قسم دليل الموظفين (Employees Directory) -->
+            <section id="sec-employees" class="app-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-navy-900">دليل الموظفين والملفات الوظيفية</h1>
+                        <p class="text-sm text-slate-500">إدارة بيانات الموظفين، الرواتب الأساسية، الوثائق الرسمية، وحالة العمل</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportEmployeesCSV()" class="bg-white hover:bg-slate-50 text-navy-800 border border-slate-300 px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>تصدير Excel/CSV</span>
+                        </button>
+                        <button onclick="openEmployeeModal()" class="bg-navy-800 hover:bg-navy-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>إضافة موظف جديد</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط البحث والتصفية -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3 top-2.5"></i>
+                        <input type="text" id="emp-search" oninput="renderEmployeesTable()" placeholder="بحث بالاسم، الرقم الوظيفي، أو الرقم المدني..." class="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                    </div>
+                    <div>
+                        <select id="emp-status-filter" onchange="renderEmployeesTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                            <option value="ALL">جميع الحالات الوظيفية</option>
+                            <option value="على رأس العمل">على رأس العمل</option>
+                            <option value="مجاز">مجاز</option>
+                            <option value="منتهي الخدمة">منتهي الخدمة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="emp-doc-filter" onchange="renderEmployeesTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                            <option value="ALL">جميع حالات الوثائق</option>
+                            <option value="EXPIRING">وثائق قاربت على الانتهاء أو منتهية</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- جدول الموظفين -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-navy-50 text-navy-900 text-xs font-bold uppercase border-b border-slate-200">
+                                    <th class="p-4">الرقم</th>
+                                    <th class="p-4">الموظف والمسمى</th>
+                                    <th class="p-4">الشركة / الفرع</th>
+                                    <th class="p-4">المدنية / الإقامة</th>
+                                    <th class="p-4">إجمالي الراتب</th>
+                                    <th class="p-4">رصيد الإجازة</th>
+                                    <th class="p-4">الحالة</th>
+                                    <th class="p-4 text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- يتم تعبئتها برمجياً -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. قسم الرواتب الشهرية (Payroll) -->
+            <section id="sec-payroll" class="app-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-navy-900">مسير الرواتب الشهرية (Payroll)</h1>
+                        <p class="text-sm text-slate-500">إعداد واعتماد الرواتب الشهرية، الإضافي، الخصومات، وطباعة قسائم الرواتب A4</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="printFullPayrollA4()" class="bg-navy-800 hover:bg-navy-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>طباعة كشف الرواتب المجمع (A4)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- اختيار الشهر والسنة وتوليد المسير -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap items-end gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">الشهر</label>
+                        <select id="payroll-month" onchange="loadPayrollForPeriod()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold text-navy-900">
+                            <option value="1">يناير (01)</option>
+                            <option value="2">فبراير (02)</option>
+                            <option value="3">مارس (03)</option>
+                            <option value="4">أبريل (04)</option>
+                            <option value="5">مايو (05)</option>
+                            <option value="6">يونيو (06)</option>
+                            <option value="7">يوليو (07)</option>
+                            <option value="8">أغسطس (08)</option>
+                            <option value="9">سبتمبر (09)</option>
+                            <option value="10">أكتوبر (10)</option>
+                            <option value="11">نوفمبر (11)</option>
+                            <option value="12">ديسمبر (12)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">السنة</label>
+                        <select id="payroll-year" onchange="loadPayrollForPeriod()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold text-navy-900">
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                        </select>
+                    </div>
+                    <button onclick="generatePayrollSheet(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>تحديث / جلب الموظفين النشطين</span>
+                    </button>
+                    <div class="mr-auto text-left">
+                        <span class="text-xs text-slate-500 block">إجمالي صافي الرواتب للشهر المحدد</span>
+                        <span id="payroll-total-net" class="text-xl font-extrabold text-emerald-700">0.000 د.ك</span>
+                    </div>
+                </div>
+
+                <!-- جدول الرواتب -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-navy-50 text-navy-900 text-xs font-bold border-b border-slate-200">
+                                    <th class="p-3">الموظف</th>
+                                    <th class="p-3">الأساسي</th>
+                                    <th class="p-3">البدلات</th>
+                                    <th class="p-3">إضافي / مكافآت (+)</th>
+                                    <th class="p-3">خصومات / غياب (-)</th>
+                                    <th class="p-3">قسط سلفة/عهدة (-)</th>
+                                    <th class="p-3 bg-emerald-50/70 text-emerald-900">صافي الراتب</th>
+                                    <th class="p-3 text-center">قسيمة راتب</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payroll-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- يتم تعبئتها برمجياً -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. قسم الإجازات والغياب (Leaves) -->
+            <section id="sec-leaves" class="app-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-navy-900">إدارة الإجازات والغياب</h1>
+                        <p class="text-sm text-slate-500">تسجيل الإجازات السنوية والمرضية والطارئة وخصمها آلياً من رصيد الموظف</p>
+                    </div>
+                    <button onclick="openLeaveModal()" class="bg-navy-800 hover:bg-navy-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <span>تسجيل إجازة جديدة</span>
+                    </button>
+                </div>
+
+                <!-- جدول سجل الإجازات -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-navy-50 text-navy-900 text-xs font-bold border-b border-slate-200">
+                                    <th class="p-4">الموظف</th>
+                                    <th class="p-4">نوع الإجازة</th>
+                                    <th class="p-4">من تاريخ</th>
+                                    <th class="p-4">إلى تاريخ</th>
+                                    <th class="p-4">عدد الأيام</th>
+                                    <th class="p-4">ملاحظات</th>
+                                    <th class="p-4 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaves-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- يتم تعبئتها برمجياً -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. قسم العُهد والسلف (Custody & Advances) -->
+            <section id="sec-custody" class="app-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-navy-900">سجل العُهد المالية والسلف</h1>
+                        <p class="text-sm text-slate-500">متابعة السلف والعهد المسلمة للموظفين، الأقساط الشهرية، والمتبقي، وطباعة كشوفات العهدة</p>
+                    </div>
+                    <button onclick="openCustodyModal()" class="bg-navy-800 hover:bg-navy-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>إضافة عهدة / سلفة جديدة</span>
+                    </button>
+                </div>
+
+                <!-- جدول العهد -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-navy-50 text-navy-900 text-xs font-bold border-b border-slate-200">
+                                    <th class="p-4">الموظف</th>
+                                    <th class="p-4">بيان العهدة / السلفة</th>
+                                    <th class="p-4">التاريخ</th>
+                                    <th class="p-4">المبلغ الإجمالي</th>
+                                    <th class="p-4">القسط الشهري</th>
+                                    <th class="p-4">المسدد</th>
+                                    <th class="p-4">المتبقي</th>
+                                    <th class="p-4 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="custody-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- يتم تعبئتها برمجياً -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. حاسبة مكافأة نهاية الخدمة (End of Service Calculator) -->
+            <section id="sec-eos" class="app-section hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-navy-900">حاسبة مكافأة نهاية الخدمة (قانون العمل الكويتي)</h1>
+                    <p class="text-sm text-slate-500">حساب دقيق للمكافأة وبدل الإجازات وفق أحكام قانون العمل في القطاع الأهلي الكويتي مع طباعة مخالصة A4</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- مدخلات الحاسبة -->
+                    <div class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اختر الموظف (لتعبئة البيانات تلقائياً) أو أدخل يدوياً:</label>
+                            <select id="eos-employee-select" onchange="fillEosFromEmployee()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 font-medium">
+                                <option value="">-- إدخال يدوي حر --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم الموظف (للتقرير)</label>
+                            <input type="text" id="eos-emp-name" placeholder="الاسم الكامل للموظف" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ بداية العمل</label>
+                                <input type="date" id="eos-start-date" onchange="calculateEOS()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ نهاية الخدمة</label>
+                                <input type="date" id="eos-end-date" onchange="calculateEOS()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الراتب الشامل المحتسب للمكافأة (د.ك)</label>
+                            <input type="number" step="0.001" id="eos-salary" oninput="calculateEOS()" placeholder="0.000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">سبب انتهاء الخدمة</label>
+                            <select id="eos-reason" onchange="calculateEOS()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium">
+                                <option value="termination">انتهاء عقد / إنهاء خدمات من صاحب العمل (مكافأة كاملة)</option>
+                                <option value="resignation">استقالة الموظف (تطبيق نسب الاستقالة القانونية)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">رصيد الإجازات المتبقي (يوم)</label>
+                                <input type="number" step="0.5" id="eos-leave-days" value="0" oninput="calculateEOS()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">خصم عهد/سلف متبقية (د.ك)</label>
+                                <input type="number" step="0.001" id="eos-deductions" value="0" oninput="calculateEOS()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- نتائج الحساب التفصيلية -->
+                    <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                                <h2 class="text-lg font-extrabold text-navy-900">تفاصيل تصفية المستحقات النهائية</h2>
+                                <span id="eos-duration-badge" class="bg-navy-100 text-navy-800 text-xs font-bold px-3 py-1 rounded-full">0 سنة و 0 شهر و 0 يوم</span>
+                            </div>
+
+                            <div class="space-y-3 text-sm">
+                                <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
+                                    <span class="text-slate-600">مكافأة السنوات الخمس الأولى (15 يوم عن كل سنة):</span>
+                                    <span id="eos-first5-val" class="font-bold text-navy-900">0.000 د.ك</span>
+                                </div>
+                                <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
+                                    <span class="text-slate-600">مكافأة ما زاد عن 5 سنوات (30 يوم عن كل سنة):</span>
+                                    <span id="eos-after5-val" class="font-bold text-navy-900">0.000 د.ك</span>
+                                </div>
+                                <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
+                                    <span class="text-slate-600">نسبة الاستحقاق المطبقة:</span>
+                                    <span id="eos-ratio-text" class="font-bold text-blue-700">100% (كاملة)</span>
+                                </div>
+                                <div class="flex justify-between p-3 bg-blue-50/60 rounded-xl border border-blue-100">
+                                    <span class="font-bold text-navy-900">صافي مكافأة نهاية الخدمة المستحقة:</span>
+                                    <span id="eos-gratuity-net" class="font-extrabold text-navy-900">0.000 د.ك</span>
+                                </div>
+                                <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
+                                    <span class="text-slate-600">بدل رصيد الإجازات غير المستنفدة:</span>
+                                    <span id="eos-leave-pay" class="font-bold text-emerald-700">+ 0.000 د.ك</span>
+                                </div>
+                                <div class="flex justify-between p-3 bg-slate-50 rounded-xl">
+                                    <span class="text-slate-600">يخصم: رصيد العُهد والسلف المتبقية:</span>
+                                    <span id="eos-deductions-val" class="font-bold text-rose-600">- 0.000 د.ك</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-200">
+                            <div class="flex items-center justify-between bg-navy-900 text-white p-4 rounded-2xl mb-4">
+                                <span class="font-bold text-base">صافي المبلغ الإجمالي المستحق للموظف:</span>
+                                <span id="eos-grand-total" class="text-2xl font-extrabold text-amber-400">0.000 د.ك</span>
+                            </div>
+                            <button onclick="printEosStatementA4()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow">
+                                <i data-lucide="printer" class="w-5 h-5"></i>
+                                <span>طباعة بيان تصفية ومخالصة نهاية الخدمة (A4)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. قسم الإعدادات والنسخ الاحتياطي (Settings & Backup) -->
+            <section id="sec-settings" class="app-section hidden space-y-6">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-navy-900">الإعدادات والنسخ الاحتياطي</h1>
+                    <p class="text-sm text-slate-500">إدارة الشركات والفروع، الحماية بكلمة مرور، ونقل البيانات بين الأجهزة عبر ملف JSON</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- إدارة الشركات والفروع -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+                        <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="building" class="w-5 h-5 text-navy-700"></i>
+                            <span>الشركات والمنشآت المسجلة</span>
+                        </h2>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-company-name" placeholder="أدخل اسم الشركة أو الفرع الجديد..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <button onclick="addCompany()" class="bg-navy-800 hover:bg-navy-900 text-white px-4 py-2 rounded-xl text-sm font-bold">إضافة</button>
+                        </div>
+                        <ul id="settings-companies-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                            <!-- يتم تعبئتها برمجياً -->
+                        </ul>
+                    </div>
+
+                    <!-- الأمان وكلمة المرور -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+                        <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="key-round" class="w-5 h-5 text-amber-600"></i>
+                            <span>إعدادات الحماية ورمز المرور</span>
+                        </h2>
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                            <div>
+                                <span class="font-bold text-sm text-navy-900 block">تفعيل قفل الدخول للنظام</span>
+                                <span class="text-xs text-slate-500">يطلب الرمز عند فتح التطبيق أو حذف السجلات</span>
+                            </div>
+                            <input type="checkbox" id="setting-lock-enabled" onchange="toggleLockSetting()" class="w-5 h-5 accent-navy-800 rounded">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-600">تغيير رمز المرور (PIN):</label>
+                            <div class="flex gap-2">
+                                <input type="password" id="new-pin-input" placeholder="رمز المرور الجديد" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                                <button onclick="updatePin()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-bold">تحديث الرمز</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- النسخ الاحتياطي والمزامنة JSON -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+                        <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="database-backup" class="w-5 h-5 text-emerald-600"></i>
+                            <span>النسخ الاحتياطي ونقل البيانات بين الأجهزة (JSON)</span>
+                        </h2>
+                        <p class="text-sm text-slate-600">
+                            للمحافظة على بياناتك أو نقلها بين كمبيوتر العمل والمنزل والهاتف، قم بتصدير نسخة احتياطية بصيغة <strong>JSON</strong> وحفظها في Google Drive أو إرسالها لنفسك، ثم استيرادها من أي جهاز آخر.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="exportBackupJSON()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition">
+                                <i data-lucide="download-cloud" class="w-5 h-5"></i>
+                                <span>تصدير قاعدة البيانات (JSON Backup)</span>
+                            </button>
+                            
+                            <label class="bg-navy-800 hover:bg-navy-900 text-white px-5 py-3 rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm transition cursor-pointer">
+                                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                                <span>استيراد قاعدة بيانات (Restore JSON)</span>
+                                <input type="file" id="import-json-file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+
+                            <button onclick="resetDemoData()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-5 py-3 rounded-xl text-sm font-bold flex items-center gap-2 transition mr-auto">
+                                <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                <span>مسح جميع البيانات والبدء من الصفر</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================= النوافذ المنبثقة (Modals) ================= -->
+
+    <!-- نافذة مخصصة لتغيير كلمة المرور -->
+    <div id="change-pin-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-navy-900 flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-5 h-5 text-amber-600"></i>
+                    <span>تغيير كلمة المرور</span>
+                </h3>
+                <button onclick="closeModal('change-pin-modal')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitChangePinModal(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الحالية *</label>
+                    <input type="password" id="modal-old-pin" required placeholder="أدخل الرمز الحالي" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-center tracking-widest">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الجديدة *</label>
+                    <input type="password" id="modal-new-pin" required minlength="4" placeholder="4 أحرف أو أرقام على الأقل" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-center tracking-widest">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">تأكيد كلمة المرور الجديدة *</label>
+                    <input type="password" id="modal-confirm-pin" required minlength="4" placeholder="أعد إدخال الرمز الجديد" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-center tracking-widest">
+                </div>
+                <p id="modal-pin-error" class="text-xs text-rose-600 font-bold hidden text-center"></p>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeModal('change-pin-modal')" class="flex-1 py-2 rounded-xl border border-slate-300 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">حفظ التغيير</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة / تعديل موظف -->
+    <div id="employee-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 my-8 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <h3 id="emp-modal-title" class="text-xl font-extrabold text-navy-900">إضافة موظف جديد</h3>
+                <button onclick="closeModal('employee-modal')" class="text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <form id="employee-form" onsubmit="saveEmployee(event)" class="space-y-4">
+                <input type="hidden" id="emp-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الرقم الوظيفي *</label>
+                        <input type="text" id="emp-code" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل للموظف *</label>
+                        <input type="text" id="emp-name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الشركة / الفرع *</label>
+                        <select id="emp-company" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي *</label>
+                        <input type="text" id="emp-title" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">القسم / الإدارة</label>
+                        <input type="text" id="emp-dept" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ التعيين *</label>
+                        <input type="date" id="emp-join-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف</label>
+                        <input type="text" id="emp-phone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الحالة الوظيفية</label>
+                        <select id="emp-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="على رأس العمل">على رأس العمل</option>
+                            <option value="مجاز">مجاز</option>
+                            <option value="منتهي الخدمة">منتهي الخدمة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- الوثائق الرسمية -->
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
+                    <h4 class="text-xs font-extrabold text-navy-800 uppercase">الوثائق الرسمية وتواريخ الانتهاء</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">رقم البطاقة المدنية</label>
+                            <input type="text" id="emp-civil-id" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">انتهاء الإقامة/المدنية</label>
+                            <input type="date" id="emp-civil-exp" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">رقم جواز السفر</label>
+                            <input type="text" id="emp-passport" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">انتهاء جواز السفر</label>
+                            <input type="date" id="emp-passport-exp" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- البيانات المالية -->
+                <div class="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200/80 space-y-3">
+                    <h4 class="text-xs font-extrabold text-emerald-900 uppercase">الراتب الثابت والبدلات (د.ك)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">الراتب الأساسي *</label>
+                            <input type="number" step="0.001" id="emp-basic" required value="0" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">بدل سكن</label>
+                            <input type="number" step="0.001" id="emp-housing" value="0" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">بدل انتقال</label>
+                            <input type="number" step="0.001" id="emp-transport" value="0" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">بدلات أخرى</label>
+                            <input type="number" step="0.001" id="emp-other-allow" value="0" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-600 mb-1">رصيد الإجازات (يوم)</label>
+                            <input type="number" step="0.5" id="emp-leave-balance" value="30" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm bg-white font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('employee-modal')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-bold shadow">حفظ بيانات الموظف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل إجازة -->
+    <div id="leave-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-navy-900">تسجيل إجازة لموظف</h3>
+                <button onclick="closeModal('leave-modal')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveLeave(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الموظف *</label>
+                    <select id="leave-emp-id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">نوع الإجازة *</label>
+                    <select id="leave-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <option value="سنوية">إجازة سنوية (تخصم من الرصيد)</option>
+                        <option value="مرضية">إجازة مرضية</option>
+                        <option value="طارئة">إجازة طارئة</option>
+                        <option value="بدون راتب">إجازة بدون راتب</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ البداية *</label>
+                        <input type="date" id="leave-start" onchange="calcLeaveDays()" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ النهاية *</label>
+                        <input type="date" id="leave-end" onchange="calcLeaveDays()" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">عدد الأيام المحتسبة</label>
+                    <input type="number" id="leave-days" required min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات</label>
+                    <input type="text" id="leave-notes" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('leave-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-navy-800 text-white text-sm font-bold">حفظ الإجازة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة عهدة / سلفة -->
+    <div id="custody-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-extrabold text-navy-900">تسجيل عهدة مالية أو سلفة</h3>
+                <button onclick="closeModal('custody-modal')" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveCustody(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الموظف *</label>
+                    <select id="custody-emp-id" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">بيان العهدة / السلفة *</label>
+                    <input type="text" id="custody-title" placeholder="مثال: سلفة شخصية / عهدة نقدية للمشتريات" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ الإجمالي (د.ك) *</label>
+                        <input type="number" step="0.001" id="custody-amount" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">القسط الشهري (د.ك) *</label>
+                        <input type="number" step="0.001" id="custody-installment" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الاستلام *</label>
+                    <input type="date" id="custody-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('custody-modal')" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-navy-800 text-white text-sm font-bold">حفظ العهدة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة التحقق من رمز المرور قبل الحذف الحساس -->
+    <div id="pin-verify-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center border border-slate-200">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="shield-alert" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-navy-900 mb-1">تأكيد عملية الحذف</h3>
+            <p class="text-xs text-slate-500 mb-4">يرجى إدخال رمز المرور لتأكيد حذف هذا السجل نهائياً</p>
+            <input type="password" id="verify-pin-input" placeholder="رمز المرور" class="w-full text-center tracking-widest px-3 py-2 rounded-xl border border-slate-300 mb-3">
+            <div class="flex gap-2">
+                <button onclick="closeModal('pin-verify-modal')" class="flex-1 py-2 rounded-xl border border-slate-300 text-sm font-bold">إلغاء</button>
+                <button onclick="confirmPinAction()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">تأكيد الحذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast Notification) -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 bg-navy-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-bold flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300">
+        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toast-msg">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- منطقة الطباعة المخفية (تظهر فقط عند الطباعة A4) -->
+    <div id="print-area" class="hidden"></div>
+
+    <!-- ================= المنطق البرمجي للتطبيق (JavaScript) ================= -->
+    <script>
+        // تهيئة قاعدة البيانات المحلية
+        const DB_KEY = 'HR_SYSTEM_KUWAIT_V1';
+        
+        let db = {
+            settings: {
+                pin: '1234',
+                lockEnabled: true,
+                companies: [
+                    'مؤسسة كأس النجوم',
+                    'شركة البحار السبعة للملابس الجاهزة والكماليات والهدايا'
+                ],
+                selectedCompany: 'ALL'
+            },
+            employees: [],
+            payrolls: {}, // مفتاح: "YYYY-MM" -> مصفوفة سجلات الرواتب
+            leaves: [],
+            custodies: []
+        };
+
+        let pendingDeleteCallback = null;
+
+        // بيانات تجريبية عند التشغيل الأول
+        function seedInitialData() {
+            const today = new Date();
+            const in20Days = new Date(today.getTime() + 20 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            const in45Days = new Date(today.getTime() + 45 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            const in200Days = new Date(today.getTime() + 200 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+            db.employees = [
+                {
+                    id: 'emp_1',
+                    code: '1001',
+                    name: 'أحمد محمود السالم',
+                    company: 'مؤسسة كأس النجوم',
+                    title: 'مدير مبيعات ومعارض',
+                    dept: 'المبيعات',
+                    joinDate: '2021-03-15',
+                    phone: '99887766',
+                    status: 'على رأس العمل',
+                    civilId: '288051201234',
+                    civilExp: in20Days, // تنبيه قريب خلال 20 يوم
+                    passport: 'P8849201',
+                    passportExp: in200Days,
+                    basic: 450.000,
+                    housing: 100.000,
+                    transport: 50.000,
+                    otherAllow: 25.000,
+                    leaveBalance: 24
+                },
+                {
+                    id: 'emp_2',
+                    code: '1002',
+                    name: 'محمد عبد الله العتيبي',
+                    company: 'شركة البحار السبعة للملابس الجاهزة والكماليات والهدايا',
+                    title: 'محاسب عام',
+                    dept: 'المالية',
+                    joinDate: '2022-08-01',
+                    phone: '66554433',
+                    status: 'على رأس العمل',
+                    civilId: '291110405678',
+                    civilExp: in200Days,
+                    passport: 'N4412098',
+                    passportExp: in45Days, // تنبيه خلال 45 يوم
+                    basic: 500.000,
+                    housing: 120.000,
+                    transport: 40.000,
+                    otherAllow: 0.000,
+                    leaveBalance: 30
+                },
+                {
+                    id: 'emp_3',
+                    code: '1003',
+                    name: 'راجيش كومار شارما',
+                    company: 'شركة البحار السبعة للملابس الجاهزة والكماليات والهدايا',
+                    title: 'مسؤول مخازن وتجهيز',
+                    dept: 'المستودعات',
+                    joinDate: '2023-01-10',
+                    phone: '55112233',
+                    status: 'على رأس العمل',
+                    civilId: '294021909876',
+                    civilExp: in200Days,
+                    passport: 'Z9928371',
+                    passportExp: in200Days,
+                    basic: 260.000,
+                    housing: 60.000,
+                    transport: 20.000,
+                    otherAllow: 10.000,
+                    leaveBalance: 18
+                }
+            ];
+
+            db.custodies = [
+                {
+                    id: 'cust_1',
+                    empId: 'emp_1',
+                    title: 'سلفة شخصية طارئة',
+                    date: '2026-10-01',
+                    amount: 300.000,
+                    installment: 50.000,
+                    paid: 100.000
+                }
+            ];
+
+            db.leaves = [
+                {
+                    id: 'lv_1',
+                    empId: 'emp_1',
+                    type: 'سنوية',
+                    start: '2026-07-01',
+                    end: '2026-07-06',
+                    days: 6,
+                    notes: 'إجازة صيفية'
+                }
+            ];
+
+            saveDB();
+        }
+
+        // تحميل البيانات من localStorage
+        function loadDB() {
+            const saved = localStorage.getItem(DB_KEY);
+            if (saved) {
+                try {
+                    db = JSON.parse(saved);
+                } catch (e) {
+                    console.error('Error parsing DB:', e);
+                }
+            } else {
+                seedInitialData();
+            }
+        }
+
+        // حفظ البيانات في localStorage
+        function saveDB() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+
+        // تنسيق العملة الكويتية (3 خانات عشرية)
+        function formatKWD(num) {
+            const val = parseFloat(num) || 0;
+            return val.toFixed(3) + ' د.ك';
+        }
+
+        // إشعار Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // ================= نظام القفل والدخول وتغيير كلمة السر =================
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('login-pin').value;
+            if (pin === db.settings.pin) {
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+                document.getElementById('login-pin').value = '';
+                document.getElementById('login-error').classList.add('hidden');
+                initAppUI();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        });
+
+        function lockApp() {
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('lock-screen').classList.remove('hidden');
+            document.getElementById('login-pin').focus();
+        }
+
+        // فتح نافذة تغيير كلمة المرور المخصصة
+        function openChangePinModal() {
+            document.getElementById('modal-old-pin').value = '';
+            document.getElementById('modal-new-pin').value = '';
+            document.getElementById('modal-confirm-pin').value = '';
+            document.getElementById('modal-pin-error').classList.add('hidden');
+            openModal('change-pin-modal');
+            setTimeout(() => document.getElementById('modal-old-pin').focus(), 100);
+        }
+
+        function submitChangePinModal(e) {
+            e.preventDefault();
+            const oldPin = document.getElementById('modal-old-pin').value;
+            const newPin = document.getElementById('modal-new-pin').value.trim();
+            const confirmPin = document.getElementById('modal-confirm-pin').value.trim();
+            const errorEl = document.getElementById('modal-pin-error');
+
+            if (oldPin !== db.settings.pin) {
+                errorEl.textContent = 'كلمة المرور الحالية غير صحيحة!';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            if (newPin.length < 4) {
+                errorEl.textContent = 'يجب أن تكون كلمة المرور الجديدة 4 أحرف/أرقام على الأقل.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            if (newPin !== confirmPin) {
+                errorEl.textContent = 'كلمة المرور الجديدة وتأكيدها غير متطابقتين!';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            db.settings.pin = newPin;
+            saveDB();
+            closeModal('change-pin-modal');
+            showToast('تم تغيير كلمة المرور بنجاح!');
+        }
+
+        // التحقق من الرمز قبل الحذف
+        function requestSecureAction(callback) {
+            if (!db.settings.lockEnabled) {
+                callback();
+                return;
+            }
+            pendingDeleteCallback = callback;
+            document.getElementById('verify-pin-input').value = '';
+            openModal('pin-verify-modal');
+        }
+
+        function confirmPinAction() {
+            const inputPin = document.getElementById('verify-pin-input').value;
+            if (inputPin === db.settings.pin) {
+                closeModal('pin-verify-modal');
+                if (pendingDeleteCallback) pendingDeleteCallback();
+                pendingDeleteCallback = null;
+            } else {
+                showToast('رمز المرور غير صحيح!');
+            }
+        }
+
+        // ================= التنقل والواجهة =================
+        function navigateTo(sectionId) {
+            document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('sec-' + sectionId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-navy-800', 'text-white');
+                btn.classList.add('text-navy-200');
+                const icon = btn.querySelector('svg');
+                if (icon) icon.classList.remove('text-amber-400');
+            });
+
+            const activeBtn = document.querySelector(`[data-nav="${sectionId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-navy-800', 'text-white');
+                activeBtn.classList.remove('text-navy-200');
+                const icon = activeBtn.querySelector('svg');
+                if (icon) icon.classList.add('text-amber-400');
+            }
+
+            // إغلاق القائمة في الهواتف
+            document.getElementById('sidebar').classList.add('translate-x-full');
+
+            // تحديث البيانات الخاصة بكل قسم
+            if (sectionId === 'dashboard') updateDashboard();
+            if (sectionId === 'employees') renderEmployeesTable();
+            if (sectionId === 'payroll') loadPayrollForPeriod();
+            if (sectionId === 'leaves') renderLeavesTable();
+            if (sectionId === 'custody') renderCustodyTable();
+            if (sectionId === 'eos') initEosSection();
+            if (sectionId === 'settings') renderSettings();
+        }
+
+        // القائمة الجانبية للهواتف
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('translate-x-full');
+        });
+        document.getElementById('close-sidebar-btn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.add('translate-x-full');
+        });
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // تحديث قوائم الشركات في الواجهة
+        function populateCompanySelects() {
+            const globalSel = document.getElementById('global-company-filter');
+            const empSel = document.getElementById('emp-company');
+            
+            const currentGlobal = db.settings.selectedCompany || 'ALL';
+            globalSel.innerHTML = '<option value="ALL">جميع الشركات والفروع</option>';
+            empSel.innerHTML = '';
+
+            db.settings.companies.forEach(comp => {
+                globalSel.innerHTML += `<option value="${comp}">${comp}</option>`;
+                empSel.innerHTML += `<option value="${comp}">${comp}</option>`;
+            });
+
+            globalSel.value = currentGlobal;
+        }
+
+        function handleGlobalCompanyChange() {
+            db.settings.selectedCompany = document.getElementById('global-company-filter').value;
+            saveDB();
+            updateDashboard();
+            renderEmployeesTable();
+            loadPayrollForPeriod();
+            renderLeavesTable();
+            renderCustodyTable();
+            initEosSection();
+        }
+
+        function getFilteredEmployees() {
+            if (db.settings.selectedCompany === 'ALL') return db.employees;
+            return db.employees.filter(e => e.company === db.settings.selectedCompany);
+        }
+
+        // ================= 1. لوحة التحكم والإحصائيات =================
+        function getDaysUntil(dateStr) {
+            if (!dateStr) return 9999;
+            const target = new Date(dateStr);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const diffTime = target - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        function updateDashboard() {
+            const emps = getFilteredEmployees();
+            const activeEmps = emps.filter(e => e.status === 'على رأس العمل');
+            
+            document.getElementById('stat-active-emp').textContent = activeEmps.length;
+            document.getElementById('stat-total-emp').textContent = `من أصل ${emps.length} موظف مسجل`;
+
+            let totalSalaries = 0;
+            activeEmps.forEach(e => {
+                totalSalaries += (parseFloat(e.basic)||0) + (parseFloat(e.housing)||0) + (parseFloat(e.transport)||0) + (parseFloat(e.otherAllow)||0);
+            });
+            document.getElementById('stat-monthly-salaries').textContent = formatKWD(totalSalaries);
+
+            // حساب العهد القائمة
+            const empIds = new Set(emps.map(e => e.id));
+            let totalCustodyRem = 0;
+            db.custodies.forEach(c => {
+                if (empIds.has(c.empId)) {
+                    const rem = (parseFloat(c.amount)||0) - (parseFloat(c.paid)||0);
+                    if (rem > 0) totalCustodyRem += rem;
+                }
+            });
+            document.getElementById('stat-active-custody').textContent = formatKWD(totalCustodyRem);
+
+            // فحص تنبيهات الإقامة والجواز
+            const alertsList = document.getElementById('dashboard-alerts-list');
+            alertsList.innerHTML = '';
+            let alertCount = 0;
+
+            emps.forEach(e => {
+                const civilDays = getDaysUntil(e.civilExp);
+                const passDays = getDaysUntil(e.passportExp);
+
+                if (civilDays <= 60) {
+                    alertCount++;
+                    const isExpired = civilDays < 0;
+                    alertsList.innerHTML += `
+                        <div class="flex items-center justify-between p-3 rounded-xl border ${isExpired ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'}">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full ${isExpired ? 'bg-rose-600' : 'bg-amber-500'}"></span>
+                                <div>
+                                    <p class="font-bold text-sm text-navy-900">${e.name} <span class="text-xs font-normal text-slate-500">(${e.company})</span></p>
+                                    <p class="text-xs ${isExpired ? 'text-rose-700 font-bold' : 'text-amber-800'}">
+                                        البطاقة المدنية / الإقامة (${e.civilId || 'غير مسجل'}): ${isExpired ? 'منتهية منذ ' + Math.abs(civilDays) + ' يوم!' : 'تنتهي خلال ' + civilDays + ' يوم (' + e.civilExp + ')'}
+                                    </p>
+                                </div>
+                            </div>
+                            <button onclick="openEmployeeModal('${e.id}')" class="text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-300 font-bold hover:bg-slate-50">تحديث</button>
+                        </div>
+                    `;
+                }
+
+                if (passDays <= 60) {
+                    alertCount++;
+                    const isExpired = passDays < 0;
+                    alertsList.innerHTML += `
+                        <div class="flex items-center justify-between p-3 rounded-xl border ${isExpired ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'}">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full ${isExpired ? 'bg-rose-600' : 'bg-amber-500'}"></span>
+                                <div>
+                                    <p class="font-bold text-sm text-navy-900">${e.name}</p>
+                                    <p class="text-xs ${isExpired ? 'text-rose-700 font-bold' : 'text-amber-800'}">
+                                        جواز السفر (${e.passport || 'غير مسجل'}): ${isExpired ? 'منتهي منذ ' + Math.abs(passDays) + ' يوم!' : 'ينتهي خلال ' + passDays + ' يوم (' + e.passportExp + ')'}
+                                    </p>
+                                </div>
+                            </div>
+                            <button onclick="openEmployeeModal('${e.id}')" class="text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-300 font-bold hover:bg-slate-50">تحديث</button>
+                        </div>
+                    `;
+                }
+            });
+
+            document.getElementById('stat-alerts-count').textContent = alertCount;
+            if (alertCount === 0) {
+                alertsList.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">جميع وثائق الموظفين سارية المفعول لأكثر من 60 يوماً.</div>`;
+            }
+
+            // توزيع الموظفين حسب الشركات
+            const compContainer = document.getElementById('dashboard-companies-summary');
+            compContainer.innerHTML = '';
+            db.settings.companies.forEach(comp => {
+                const count = db.employees.filter(e => e.company === comp && e.status === 'على رأس العمل').length;
+                compContainer.innerHTML += `
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/70 flex items-center justify-between">
+                        <span class="text-sm font-bold text-navy-800 leading-snug">${comp}</span>
+                        <span class="bg-navy-800 text-white text-xs font-extrabold px-3 py-1 rounded-lg shrink-0 mr-2">${count} موظف</span>
+                    </div>
+                `;
+            });
+        }
+
+        // ================= 2. دليل الموظفين =================
+        function openEmployeeModal(empId = null) {
+            populateCompanySelects();
+            const form = document.getElementById('employee-form');
+            form.reset();
+            document.getElementById('emp-id').value = '';
+            document.getElementById('emp-modal-title').textContent = empId ? 'تعديل بيانات الموظف' : 'إضافة موظف جديد';
+
+            if (empId) {
+                const emp = db.employees.find(e => e.id === empId);
+                if (emp) {
+                    document.getElementById('emp-id').value = emp.id;
+                    document.getElementById('emp-code').value = emp.code;
+                    document.getElementById('emp-name').value = emp.name;
+                    document.getElementById('emp-company').value = emp.company;
+                    document.getElementById('emp-title').value = emp.title;
+                    document.getElementById('emp-dept').value = emp.dept || '';
+                    document.getElementById('emp-join-date').value = emp.joinDate;
+                    document.getElementById('emp-phone').value = emp.phone || '';
+                    document.getElementById('emp-status').value = emp.status;
+                    document.getElementById('emp-civil-id').value = emp.civilId || '';
+                    document.getElementById('emp-civil-exp').value = emp.civilExp || '';
+                    document.getElementById('emp-passport').value = emp.passport || '';
+                    document.getElementById('emp-passport-exp').value = emp.passportExp || '';
+                    document.getElementById('emp-basic').value = emp.basic;
+                    document.getElementById('emp-housing').value = emp.housing;
+                    document.getElementById('emp-transport').value = emp.transport;
+                    document.getElementById('emp-other-allow').value = emp.otherAllow;
+                    document.getElementById('emp-leave-balance').value = emp.leaveBalance;
+                }
+            } else {
+                // توليد رقم وظيفي تلقائي مقترح
+                document.getElementById('emp-code').value = 1001 + db.employees.length;
+                if (db.settings.selectedCompany !== 'ALL') {
+                    document.getElementById('emp-company').value = db.settings.selectedCompany;
+                }
+            }
+            openModal('employee-modal');
+        }
+
+        // مزامنة بيانات الموظف المحدثة في كافة الشاشات والسجلات المرتبطة بشركته
+        function syncEmployeeAcrossAllScreens(empData) {
+            const newAllowances = empData.housing + empData.transport + empData.otherAllow;
+
+            // 1. تحديث سجلات الموظف في جميع مسيرات الرواتب الشهرية (الاسم، الكود، الشركة، المسمى، الأساسي، البدلات)
+            Object.keys(db.payrolls).forEach(periodKey => {
+                if (Array.isArray(db.payrolls[periodKey])) {
+                    if (empData.status !== 'على رأس العمل') {
+                        // إذا تغيرت حالته إلى منتهي الخدمة يتم إزالته من المسير الحالي والمستقبلي
+                        const currentKey = getPeriodKey();
+                        if (periodKey >= currentKey) {
+                            db.payrolls[periodKey] = db.payrolls[periodKey].filter(r => r.empId !== empData.id);
+                        }
+                    } else {
+                        db.payrolls[periodKey].forEach(row => {
+                            if (row.empId === empData.id) {
+                                row.empCode = empData.code;
+                                row.empName = empData.name;
+                                row.company = empData.company;
+                                row.title = empData.title;
+                                row.basic = empData.basic;
+                                row.allowances = newAllowances;
+                            }
+                        });
+                    }
+                }
+            });
+
+            // 2. تحديث اسم الشركة في سجلات الإجازات والعُهد المرتبطة بالموظف
+            db.leaves.forEach(lv => {
+                if (lv.empId === empData.id) {
+                    lv.empName = empData.name;
+                    lv.company = empData.company;
+                }
+            });
+
+            db.custodies.forEach(cust => {
+                if (cust.empId === empData.id) {
+                    cust.empName = empData.name;
+                    cust.company = empData.company;
+                }
+            });
+
+            // 3. إعادة رسم وتحديث كافة الشاشات المرتبطة فوراً
+            updateDashboard();
+            renderEmployeesTable();
+            renderPayrollTable();
+            renderLeavesTable();
+            renderCustodyTable();
+            initEosSection();
+        }
+
+        function saveEmployee(e) {
+            e.preventDefault();
+            const id = document.getElementById('emp-id').value;
+            const empData = {
+                id: id || 'emp_' + Date.now(),
+                code: document.getElementById('emp-code').value.trim(),
+                name: document.getElementById('emp-name').value.trim(),
+                company: document.getElementById('emp-company').value,
+                title: document.getElementById('emp-title').value.trim(),
+                dept: document.getElementById('emp-dept').value.trim(),
+                joinDate: document.getElementById('emp-join-date').value,
+                phone: document.getElementById('emp-phone').value.trim(),
+                status: document.getElementById('emp-status').value,
+                civilId: document.getElementById('emp-civil-id').value.trim(),
+                civilExp: document.getElementById('emp-civil-exp').value,
+                passport: document.getElementById('emp-passport').value.trim(),
+                passportExp: document.getElementById('emp-passport-exp').value,
+                basic: parseFloat(document.getElementById('emp-basic').value) || 0,
+                housing: parseFloat(document.getElementById('emp-housing').value) || 0,
+                transport: parseFloat(document.getElementById('emp-transport').value) || 0,
+                otherAllow: parseFloat(document.getElementById('emp-other-allow').value) || 0,
+                leaveBalance: parseFloat(document.getElementById('emp-leave-balance').value) || 0
+            };
+
+            if (id) {
+                const idx = db.employees.findIndex(item => item.id === id);
+                if (idx !== -1) db.employees[idx] = empData;
+                syncEmployeeAcrossAllScreens(empData);
+                showToast('تم تحديث بيانات الموظف ومزامنتها في كافة الشاشات');
+            } else {
+                db.employees.push(empData);
+                // إضافته تلقائياً لمسير الرواتب الحالي إذا كان على رأس العمل
+                if (empData.status === 'على رأس العمل') {
+                    generatePayrollSheet(false);
+                }
+                updateDashboard();
+                renderEmployeesTable();
+                initEosSection();
+                showToast('تمت إضافة الموظف بنجاح');
+            }
+
+            saveDB();
+            closeModal('employee-modal');
+        }
+
+        // حذف الموظف وكل ما يتعلق به من كافة الشاشات المرتبطة بالشركة التابع لها
+        function deleteEmployee(id) {
+            requestSecureAction(() => {
+                const emp = db.employees.find(e => e.id === id);
+                if (!emp) return;
+
+                // 1. حذف الموظف من دليل الموظفين
+                db.employees = db.employees.filter(e => e.id !== id);
+
+                // 2. حذف سجلاته من جميع مسيرات الرواتب الشهرية
+                Object.keys(db.payrolls).forEach(periodKey => {
+                    if (Array.isArray(db.payrolls[periodKey])) {
+                        db.payrolls[periodKey] = db.payrolls[periodKey].filter(r => r.empId !== id);
+                    }
+                });
+
+                // 3. حذف جميع إجازاته المرتبطة به
+                db.leaves = db.leaves.filter(l => l.empId !== id);
+
+                // 4. حذف جميع عُهده وسلفه المرتبطة به
+                db.custodies = db.custodies.filter(c => c.empId !== id);
+
+                // 5. تصفير حاسبة نهاية الخدمة إذا كان الموظف المحذوف محدداً بها
+                const eosSelect = document.getElementById('eos-employee-select');
+                if (eosSelect && eosSelect.value === id) {
+                    eosSelect.value = '';
+                    document.getElementById('eos-emp-name').value = '';
+                    document.getElementById('eos-start-date').value = '';
+                    document.getElementById('eos-salary').value = '';
+                    document.getElementById('eos-leave-days').value = '0';
+                    document.getElementById('eos-deductions').value = '0';
+                }
+
+                saveDB();
+
+                // 6. تحديث كافة الشاشات والإحصائيات فوراً
+                updateDashboard();
+                renderEmployeesTable();
+                renderPayrollTable();
+                renderLeavesTable();
+                renderCustodyTable();
+                initEosSection();
+
+                showToast('تم حذف الموظف وجميع سجلاته المرتبطة به من كافة الشاشات');
+            });
+        }
+
+        function renderEmployeesTable() {
+            const tbody = document.getElementById('employees-table-body');
+            const search = document.getElementById('emp-search').value.toLowerCase();
+            const statusFilter = document.getElementById('emp-status-filter').value;
+            const docFilter = document.getElementById('emp-doc-filter').value;
+
+            let list = getFilteredEmployees();
+
+            if (search) {
+                list = list.filter(e => 
+                    e.name.toLowerCase().includes(search) || 
+                    e.code.toLowerCase().includes(search) || 
+                    (e.civilId && e.civilId.includes(search))
+                );
+            }
+            if (statusFilter !== 'ALL') {
+                list = list.filter(e => e.status === statusFilter);
+            }
+            if (docFilter === 'EXPIRING') {
+                list = list.filter(e => getDaysUntil(e.civilExp) <= 60 || getDaysUntil(e.passportExp) <= 60);
+            }
+
+            tbody.innerHTML = '';
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">لا توجد بيانات موظفين مطابقة للبحث</td></tr>`;
+                return;
+            }
+
+            list.forEach(emp => {
+                const totalSal = emp.basic + emp.housing + emp.transport + emp.otherAllow;
+                const civilDays = getDaysUntil(emp.civilExp);
+                const docBadge = civilDays < 0 
+                    ? `<span class="text-xs bg-rose-100 text-rose-700 px-2 py-0.5 rounded font-bold block mt-1">منتهية</span>`
+                    : (civilDays <= 60 ? `<span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold block mt-1">تنتهي خلال ${civilDays} يوم</span>` : '');
+
+                const statusColor = emp.status === 'على رأس العمل' ? 'bg-emerald-100 text-emerald-800' : (emp.status === 'مجاز' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700');
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-4 font-bold text-navy-800">#${emp.code}</td>
+                        <td class="p-4">
+                            <div class="font-bold text-navy-900">${emp.name}</div>
+                            <div class="text-xs text-slate-500">${emp.title} ${emp.dept ? '• ' + emp.dept : ''}</div>
+                        </td>
+                        <td class="p-4 text-xs text-slate-600 max-w-[180px]">${emp.company}</td>
+                        <td class="p-4">
+                            <div class="text-xs font-mono font-bold text-slate-700">${emp.civilId || '-'}</div>
+                            <div class="text-xs text-slate-400">${emp.civilExp || ''}</div>
+                            ${docBadge}
+                        </td>
+                        <td class="p-4 font-extrabold text-emerald-700">${formatKWD(totalSal)}</td>
+                        <td class="p-4 font-bold text-navy-800">${emp.leaveBalance} يوم</td>
+                        <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusColor}">${emp.status}</span></td>
+                        <td class="p-4">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="printEmployeeCardA4('${emp.id}')" title="طباعة بطاقة الموظف A4" class="p-2 rounded-lg bg-slate-100 hover:bg-navy-800 text-slate-700 hover:text-white transition">
+                                    <i data-lucide="printer" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openEmployeeModal('${emp.id}')" title="تعديل" class="p-2 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white transition">
+                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteEmployee('${emp.id}')" title="حذف" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function exportEmployeesCSV() {
+            const list = getFilteredEmployees();
+            let csv = '\uFEFFالرقم الوظيفي,الاسم الكامل,الشركة,المسمى الوظيفي,تاريخ التعيين,البطاقة المدنية,انتهاء الإقامة,الراتب الأساسي,البدلات,الإجمالي,رصيد الإجازات,الحالة\n';
+            list.forEach(e => {
+                const allow = e.housing + e.transport + e.otherAllow;
+                const total = e.basic + allow;
+                csv += `"${e.code}","${e.name}","${e.company}","${e.title}","${e.joinDate}","${e.civilId}","${e.civilExp}",${e.basic.toFixed(3)},${allow.toFixed(3)},${total.toFixed(3)},${e.leaveBalance},"${e.status}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Employees_List_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        // ================= 3. الرواتب الشهرية =================
+        function getPeriodKey() {
+            const m = document.getElementById('payroll-month').value.padStart(2, '0');
+            const y = document.getElementById('payroll-year').value;
+            return `${y}-${m}`;
+        }
+
+        function loadPayrollForPeriod() {
+            const key = getPeriodKey();
+            if (!db.payrolls[key]) {
+                generatePayrollSheet(false);
+            } else {
+                renderPayrollTable();
+            }
+        }
+
+        function generatePayrollSheet(notify = false) {
+            const key = getPeriodKey();
+            const existing = db.payrolls[key] || [];
+            const activeEmps = db.employees.filter(e => e.status === 'على رأس العمل');
+
+            const updatedSheet = activeEmps.map(emp => {
+                const prevRecord = existing.find(r => r.empId === emp.id);
+                // حساب قسط العهدة/السلفة النشط تلقائياً إن لم يكن مسجلاً مسبقاً
+                let autoLoanDeduction = 0;
+                db.custodies.forEach(c => {
+                    if (c.empId === emp.id) {
+                        const rem = c.amount - c.paid;
+                        if (rem > 0) autoLoanDeduction += Math.min(rem, c.installment);
+                    }
+                });
+
+                const allowances = emp.housing + emp.transport + emp.otherAllow;
+                return {
+                    empId: emp.id,
+                    empCode: emp.code,
+                    empName: emp.name,
+                    company: emp.company,
+                    title: emp.title,
+                    basic: emp.basic,
+                    allowances: allowances,
+                    overtime: prevRecord ? prevRecord.overtime : 0,
+                    deductions: prevRecord ? prevRecord.deductions : 0,
+                    loanDeduction: prevRecord ? prevRecord.loanDeduction : autoLoanDeduction
+                };
+            });
+
+            db.payrolls[key] = updatedSheet;
+            saveDB();
+            renderPayrollTable();
+            if (notify) showToast('تم تحديث مسير الرواتب من ملفات الموظفين النشطين');
+        }
+
+        function updatePayrollItem(empId, field, value) {
+            const key = getPeriodKey();
+            const sheet = db.payrolls[key] || [];
+            const item = sheet.find(r => r.empId === empId);
+            if (item) {
+                item[field] = parseFloat(value) || 0;
+                saveDB();
+                renderPayrollTable();
+            }
+        }
+
+        function renderPayrollTable() {
+            const key = getPeriodKey();
+            let sheet = db.payrolls[key] || [];
+            const validEmpIds = new Set(db.employees.map(e => e.id));
+            sheet = sheet.filter(r => validEmpIds.has(r.empId));
+
+            if (db.settings.selectedCompany !== 'ALL') {
+                sheet = sheet.filter(r => r.company === db.settings.selectedCompany);
+            }
+
+            const tbody = document.getElementById('payroll-table-body');
+            tbody.innerHTML = '';
+            let grandNet = 0;
+
+            if (sheet.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">لا يوجد موظفون نشطون في هذا المسير</td></tr>`;
+                document.getElementById('payroll-total-net').textContent = '0.000 د.ك';
+                return;
+            }
+
+            sheet.forEach(row => {
+                const net = row.basic + row.allowances + row.overtime - row.deductions - row.loanDeduction;
+                grandNet += net;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="p-3">
+                            <div class="font-bold text-navy-900">${row.empName}</div>
+                            <div class="text-xs text-slate-400">#${row.empCode} • ${row.title}</div>
+                        </td>
+                        <td class="p-3 font-medium">${row.basic.toFixed(3)}</td>
+                        <td class="p-3 font-medium">${row.allowances.toFixed(3)}</td>
+                        <td class="p-3">
+                            <input type="number" step="0.001" value="${row.overtime}" onchange="updatePayrollItem('${row.empId}', 'overtime', this.value)"
+                                class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-sm text-emerald-700 font-bold focus:outline-none focus:border-navy-700">
+                        </td>
+                        <td class="p-3">
+                            <input type="number" step="0.001" value="${row.deductions}" onchange="updatePayrollItem('${row.empId}', 'deductions', this.value)"
+                                class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-sm text-rose-600 font-bold focus:outline-none focus:border-navy-700">
+                        </td>
+                        <td class="p-3">
+                            <input type="number" step="0.001" value="${row.loanDeduction}" onchange="updatePayrollItem('${row.empId}', 'loanDeduction', this.value)"
+                                class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-sm text-amber-700 font-bold focus:outline-none focus:border-navy-700">
+                        </td>
+                        <td class="p-3 bg-emerald-50/50 font-extrabold text-emerald-800">${formatKWD(net)}</td>
+                        <td class="p-3 text-center">
+                            <button onclick="printPayslipA4('${row.empId}')" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold inline-flex items-center gap-1">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span>قسيمة A4</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('payroll-total-net').textContent = formatKWD(grandNet);
+            lucide.createIcons();
+        }
+
+        // ================= 4. الإجازات والغياب =================
+        function openLeaveModal() {
+            const sel = document.getElementById('leave-emp-id');
+            sel.innerHTML = '';
+            getFilteredEmployees().forEach(e => {
+                sel.innerHTML += `<option value="${e.id}">${e.name} (الرصيد: ${e.leaveBalance} يوم)</option>`;
+            });
+            openModal('leave-modal');
+        }
+
+        function calcLeaveDays() {
+            const s = document.getElementById('leave-start').value;
+            const e = document.getElementById('leave-end').value;
+            if (s && e) {
+                const d1 = new Date(s);
+                const d2 = new Date(e);
+                const diff = Math.floor((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+                if (diff > 0) document.getElementById('leave-days').value = diff;
+            }
+        }
+
+        function saveLeave(e) {
+            e.preventDefault();
+            const empId = document.getElementById('leave-emp-id').value;
+            const type = document.getElementById('leave-type').value;
+            const days = parseFloat(document.getElementById('leave-days').value) || 0;
+
+            const leave = {
+                id: 'lv_' + Date.now(),
+                empId: empId,
+                type: type,
+                start: document.getElementById('leave-start').value,
+                end: document.getElementById('leave-end').value,
+                days: days,
+                notes: document.getElementById('leave-notes').value.trim()
+            };
+
+            // خصم من الرصيد إذا كانت إجازة سنوية
+            if (type === 'سنوية') {
+                const emp = db.employees.find(item => item.id === empId);
+                if (emp) {
+                    emp.leaveBalance = Math.max(0, (parseFloat(emp.leaveBalance) || 0) - days);
+                }
+            }
+
+            db.leaves.unshift(leave);
+            saveDB();
+            closeModal('leave-modal');
+            renderLeavesTable();
+            renderEmployeesTable();
+            showToast('تم تسجيل الإجازة وتحديث رصيد الموظف');
+        }
+
+        function deleteLeave(id) {
+            requestSecureAction(() => {
+                const lv = db.leaves.find(item => item.id === id);
+                if (lv && lv.type === 'سنوية') {
+                    const emp = db.employees.find(e => e.id === lv.empId);
+                    if (emp) emp.leaveBalance += lv.days;
+                }
+                db.leaves = db.leaves.filter(item => item.id !== id);
+                saveDB();
+                renderLeavesTable();
+                renderEmployeesTable();
+                showToast('تم حذف سجل الإجازة واسترجاع الرصيد');
+            });
+        }
+
+        function renderLeavesTable() {
+            const tbody = document.getElementById('leaves-table-body');
+            const empIds = new Set(getFilteredEmployees().map(e => e.id));
+            const list = db.leaves.filter(l => empIds.has(l.empId));
+
+            tbody.innerHTML = '';
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">لا توجد إجازات مسجلة</td></tr>`;
+                return;
+            }
+
+            list.forEach(l => {
+                const emp = db.employees.find(e => e.id === l.empId);
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-bold text-navy-900">${emp ? emp.name : 'موظف محذوف'}</td>
+                        <td class="p-4"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800">${l.type}</span></td>
+                        <td class="p-4 text-slate-600">${l.start}</td>
+                        <td class="p-4 text-slate-600">${l.end}</td>
+                        <td class="p-4 font-extrabold text-navy-900">${l.days} يوم</td>
+                        <td class="p-4 text-xs text-slate-500">${l.notes || '-'}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="deleteLeave('${l.id}')" class="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        // ================= 5. العُهد والسلف =================
+        function openCustodyModal() {
+            const sel = document.getElementById('custody-emp-id');
+            sel.innerHTML = '';
+            getFilteredEmployees().forEach(e => {
+                sel.innerHTML += `<option value="${e.id}">${e.name}</option>`;
+            });
+            document.getElementById('custody-date').value = new Date().toISOString().split('T')[0];
+            openModal('custody-modal');
+        }
+
+        function saveCustody(e) {
+            e.preventDefault();
+            const cust = {
+                id: 'cust_' + Date.now(),
+                empId: document.getElementById('custody-emp-id').value,
+                title: document.getElementById('custody-title').value.trim(),
+                amount: parseFloat(document.getElementById('custody-amount').value) || 0,
+                installment: parseFloat(document.getElementById('custody-installment').value) || 0,
+                date: document.getElementById('custody-date').value,
+                paid: 0
+            };
+            db.custodies.unshift(cust);
+            saveDB();
+            closeModal('custody-modal');
+            renderCustodyTable();
+            updateDashboard();
+            showToast('تم تسجيل العهدة / السلفة بنجاح');
+        }
+
+        function payCustodyInstallment(id) {
+            const c = db.custodies.find(item => item.id === id);
+            if (!c) return;
+            const rem = c.amount - c.paid;
+            if (rem <= 0) return;
+            const payAmt = Math.min(rem, c.installment);
+            c.paid = parseFloat((c.paid + payAmt).toFixed(3));
+            saveDB();
+            renderCustodyTable();
+            updateDashboard();
+            showToast(`تم تسجيل سداد قسط بقيمة ${formatKWD(payAmt)}`);
+        }
+
+        function deleteCustody(id) {
+            requestSecureAction(() => {
+                db.custodies = db.custodies.filter(item => item.id !== id);
+                saveDB();
+                renderCustodyTable();
+                updateDashboard();
+                showToast('تم حذف سجل العهدة');
+            });
+        }
+
+        function renderCustodyTable() {
+            const tbody = document.getElementById('custody-table-body');
+            const empIds = new Set(getFilteredEmployees().map(e => e.id));
+            const list = db.custodies.filter(c => empIds.has(c.empId));
+
+            tbody.innerHTML = '';
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">لا توجد عُهد أو سلف مسجلة</td></tr>`;
+                return;
+            }
+
+            list.forEach(c => {
+                const emp = db.employees.find(e => e.id === c.empId);
+                const rem = Math.max(0, c.amount - c.paid);
+                const isDone = rem === 0;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-bold text-navy-900">${emp ? emp.name : 'موظف محذوف'}</td>
+                        <td class="p-4 text-slate-700">${c.title}</td>
+                        <td class="p-4 text-xs text-slate-500">${c.date}</td>
+                        <td class="p-4 font-bold">${formatKWD(c.amount)}</td>
+                        <td class="p-4 text-slate-600">${formatKWD(c.installment)}</td>
+                        <td class="p-4 text-emerald-700 font-bold">${formatKWD(c.paid)}</td>
+                        <td class="p-4 font-extrabold ${isDone ? 'text-slate-400' : 'text-amber-600'}">${isDone ? 'مسدد بالكامل' : formatKWD(rem)}</td>
+                        <td class="p-4">
+                            <div class="flex items-center justify-center gap-1.5">
+                                ${!isDone ? `<button onclick="payCustodyInstallment('${c.id}')" title="تسجيل سداد قسط" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">سداد قسط</button>` : ''}
+                                <button onclick="printCustodyStatementA4('${c.id}')" title="طباعة كشف عهدة A4" class="p-2 rounded-lg bg-slate-100 hover:bg-navy-800 text-slate-700 hover:text-white transition">
+                                    <i data-lucide="printer" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteCustody('${c.id}')" title="حذف" class="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        // ================= 6. حاسبة نهاية الخدمة (القانون الكويتي) =================
+        function initEosSection() {
+            const sel = document.getElementById('eos-employee-select');
+            const prevVal = sel.value;
+            sel.innerHTML = '<option value="">-- إدخال يدوي حر --</option>';
+            getFilteredEmployees().forEach(e => {
+                sel.innerHTML += `<option value="${e.id}">${e.name} (#${e.code})</option>`;
+            });
+            if (prevVal && db.employees.some(e => e.id === prevVal)) {
+                sel.value = prevVal;
+                fillEosFromEmployee();
+            }
+            if (!document.getElementById('eos-end-date').value) {
+                document.getElementById('eos-end-date').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        function fillEosFromEmployee() {
+            const id = document.getElementById('eos-employee-select').value;
+            if (!id) return;
+            const emp = db.employees.find(e => e.id === id);
+            if (!emp) return;
+
+            document.getElementById('eos-emp-name').value = emp.name;
+            document.getElementById('eos-start-date').value = emp.joinDate;
+            document.getElementById('eos-salary').value = (emp.basic + emp.housing + emp.transport + emp.otherAllow).toFixed(3);
+            document.getElementById('eos-leave-days').value = emp.leaveBalance;
+
+            // حساب العهد المتبقية على الموظف تلقائياً
+            let remCustody = 0;
+            db.custodies.forEach(c => {
+                if (c.empId === emp.id) remCustody += Math.max(0, c.amount - c.paid);
+            });
+            document.getElementById('eos-deductions').value = remCustody.toFixed(3);
+            calculateEOS();
+        }
+
+        function calculateEOS() {
+            const startStr = document.getElementById('eos-start-date').value;
+            const endStr = document.getElementById('eos-end-date').value;
+            const salary = parseFloat(document.getElementById('eos-salary').value) || 0;
+            const reason = document.getElementById('eos-reason').value;
+            const leaveDays = parseFloat(document.getElementById('eos-leave-days').value) || 0;
+            const deductions = parseFloat(document.getElementById('eos-deductions').value) || 0;
+
+            if (!startStr || !endStr) return;
+
+            const d1 = new Date(startStr);
+            const d2 = new Date(endStr);
+            if (d2 < d1) return;
+
+            // حساب مدة الخدمة بالسنوات والأشهر والأيام
+            const totalDays = Math.floor((d2 - d1) / (1000 * 60 * 60 * 24));
+            const yearsExact = totalDays / 365.25;
+
+            let years = d2.getFullYear() - d1.getFullYear();
+            let months = d2.getMonth() - d1.getMonth();
+            let days = d2.getDate() - d1.getDate();
+            if (days < 0) {
+                months--;
+                days += 30;
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            document.getElementById('eos-duration-badge').textContent = `${years} سنة و ${months} شهر و ${days} يوم`;
+
+            // أجر اليوم في القانون الكويتي = الراتب الشامل / 26
+            const dailyWage = salary / 26;
+
+            // أول 5 سنوات: 15 يوم عن كل سنة
+            const first5Years = Math.min(yearsExact, 5);
+            const first5Val = first5Years * 15 * dailyWage;
+
+            // ما زاد عن 5 سنوات: 30 يوم عن كل سنة
+            const after5Years = Math.max(0, yearsExact - 5);
+            const after5Val = after5Years * 30 * dailyWage;
+
+            const grossGratuity = first5Val + after5Val;
+
+            // تطبيق نسب الاستقالة وفق المادة 53 من قانون العمل الكويتي
+            let ratio = 1.0;
+            let ratioLabel = '100% (استحقاق كامل)';
+            if (reason === 'resignation') {
+                if (yearsExact < 3) {
+                    ratio = 0;
+                    ratioLabel = '0% (استقالة قبل إتمام 3 سنوات خدمة)';
+                } else if (yearsExact >= 3 && yearsExact < 5) {
+                    ratio = 0.5;
+                    ratioLabel = '50% (نصف المكافأة - خدمة من 3 إلى أقل من 5 سنوات)';
+                } else if (yearsExact >= 5 && yearsExact < 10) {
+                    ratio = 2 / 3;
+                    ratioLabel = '66.67% (ثلثا المكافأة - خدمة من 5 إلى أقل من 10 سنوات)';
+                } else {
+                    ratio = 1.0;
+                    ratioLabel = '100% (مكافأة كاملة - خدمة 10 سنوات فأكثر)';
+                }
+            }
+
+            const netGratuity = grossGratuity * ratio;
+            const leavePay = leaveDays * dailyWage;
+            const grandTotal = Math.max(0, netGratuity + leavePay - deductions);
+
+            document.getElementById('eos-first5-val').textContent = formatKWD(first5Val);
+            document.getElementById('eos-after5-val').textContent = formatKWD(after5Val);
+            document.getElementById('eos-ratio-text').textContent = ratioLabel;
+            document.getElementById('eos-gratuity-net').textContent = formatKWD(netGratuity);
+            document.getElementById('eos-leave-pay').textContent = '+ ' + formatKWD(leavePay);
+            document.getElementById('eos-deductions-val').textContent = '- ' + formatKWD(deductions);
+            document.getElementById('eos-grand-total').textContent = formatKWD(grandTotal);
+        }
+
+        // ================= 7. الإعدادات والنسخ الاحتياطي =================
+        function renderSettings() {
+            const list = document.getElementById('settings-companies-list');
+            list.innerHTML = '';
+            db.settings.companies.forEach((comp, idx) => {
+                list.innerHTML += `
+                    <li class="p-3 flex items-center justify-between bg-white hover:bg-slate-50">
+                        <span class="text-sm font-bold text-navy-900">${comp}</span>
+                        ${db.settings.companies.length > 1 ? `
+                            <button onclick="removeCompany(${idx})" class="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg text-xs font-bold">حذف</button>
+                        ` : '<span class="text-xs text-slate-400">افتراضي</span>'}
+                    </li>
+                `;
+            });
+            document.getElementById('setting-lock-enabled').checked = db.settings.lockEnabled;
+        }
+
+        function addCompany() {
+            const name = document.getElementById('new-company-name').value.trim();
+            if (!name) return;
+            if (!db.settings.companies.includes(name)) {
+                db.settings.companies.push(name);
+                saveDB();
+                document.getElementById('new-company-name').value = '';
+                populateCompanySelects();
+                renderSettings();
+                updateDashboard();
+                showToast('تمت إضافة المنشأة بنجاح');
+            }
+        }
+
+        function removeCompany(idx) {
+            requestSecureAction(() => {
+                db.settings.companies.splice(idx, 1);
+                db.settings.selectedCompany = 'ALL';
+                saveDB();
+                populateCompanySelects();
+                renderSettings();
+                updateDashboard();
+                showToast('تم حذف المنشأة');
+            });
+        }
+
+        function toggleLockSetting() {
+            db.settings.lockEnabled = document.getElementById('setting-lock-enabled').checked;
+            saveDB();
+            showToast(db.settings.lockEnabled ? 'تم تفعيل قفل الحماية' : 'تم تعطيل قفل الحماية');
+        }
+
+        function updatePin() {
+            const newPin = document.getElementById('new-pin-input').value.trim();
+            if (newPin.length < 4) {
+                showToast('يجب أن يكون رمز المرور 4 أرقام/أحرف على الأقل');
+                return;
+            }
+            db.settings.pin = newPin;
+            saveDB();
+            document.getElementById('new-pin-input').value = '';
+            showToast('تم تحديث رمز المرور بنجاح');
+        }
+
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(db, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `HR_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            showToast('تم تصدير ملف النسخة الاحتياطية JSON بنجاح');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.employees && imported.settings) {
+                        db = imported;
+                        saveDB();
+                        initAppUI();
+                        showToast('تم استيراد قاعدة البيانات بنجاح!');
+                    } else {
+                        showToast('ملف JSON غير صالح لنظام شؤون الموظفين');
+                    }
+                } catch (err) {
+                    showToast('خطأ في قراءة ملف النسخة الاحتياطية');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDemoData() {
+            requestSecureAction(() => {
+                localStorage.removeItem(DB_KEY);
+                db.employees = [];
+                db.payrolls = {};
+                db.leaves = [];
+                db.custodies = [];
+                saveDB();
+                initAppUI();
+                showToast('تم مسح جميع السجلات والبدء بقاعدة بيانات فارغة');
+            });
+        }
+
+        // ================= 8. نظام الطباعة الاحترافي A4 =================
+        function triggerPrint(htmlContent) {
+            const printArea = document.getElementById('print-area');
+            printArea.innerHTML = htmlContent;
+            printArea.classList.remove('hidden');
+            setTimeout(() => {
+                window.print();
+                printArea.classList.add('hidden');
+            }, 250);
+        }
+
+        // طباعة بطاقة ملف موظف A4
+        function printEmployeeCardA4(empId) {
+            const e = db.employees.find(item => item.id === empId);
+            if (!e) return;
+            const totalSal = e.basic + e.housing + e.transport + e.otherAllow;
+
+            const html = `
+                <div dir="rtl" style="font-family: 'Tajawal', sans-serif; padding: 20px; border: 2px solid #102a43; border-radius: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #102a43; padding-bottom: 15px; margin-bottom: 20px;">
+                        <div>
+                            <h1 style="margin: 0; font-size: 22px; color: #102a43;">${e.company}</h1>
+                            <p style="margin: 4px 0 0; color: #486581; font-size: 14px;">إدارة الموارد البشرية والشؤون الإدارية</p>
+                        </div>
+                        <div style="text-align: left;">
+                            <span style="background: #102a43; color: white; padding: 6px 14px; border-radius: 6px; font-weight: bold;">بطاقة بيانات موظف</span>
+                            <p style="margin: 6px 0 0; font-size: 12px;">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-KW')}</p>
+                        </div>
+                    </div>
+
+                    <h3 style="background: #f0f4f8; padding: 8px 12px; border-right: 4px solid #102a43; margin-bottom: 12px;">أولاً: البيانات الوظيفية والشخصية</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <tr><th style="width: 25%; text-align: right;">الاسم الكامل</th><td style="font-weight: bold;">${e.name}</td><th style="width: 25%; text-align: right;">الرقم الوظيفي</th><td>#${e.code}</td></tr>
+                        <tr><th style="text-align: right;">المسمى الوظيفي</th><td>${e.title}</td><th style="text-align: right;">القسم / الإدارة</th><td>${e.dept || '-'}</td></tr>
+                        <tr><th style="text-align: right;">تاريخ التعيين</th><td>${e.joinDate}</td><th style="text-align: right;">الحالة الوظيفية</th><td>${e.status}</td></tr>
+                        <tr><th style="text-align: right;">رقم البطاقة المدنية</th><td>${e.civilId || '-'}</td><th style="text-align: right;">انتهاء الإقامة/المدنية</th><td>${e.civilExp || '-'}</td></tr>
+                        <tr><th style="text-align: right;">رقم جواز السفر</th><td>${e.passport || '-'}</td><th style="text-align: right;">انتهاء الجواز</th><td>${e.passportExp || '-'}</td></tr>
+                    </table>
+
+                    <h3 style="background: #f0f4f8; padding: 8px 12px; border-right: 4px solid #102a43; margin-bottom: 12px;">ثانياً: التفاصيل المالية ورصيد الإجازات</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+                        <tr><th style="width: 25%; text-align: right;">الراتب الأساسي</th><td>${formatKWD(e.basic)}</td><th style="width: 25%; text-align: right;">بدل السكن</th><td>${formatKWD(e.housing)}</td></tr>
+                        <tr><th style="text-align: right;">بدل الانتقال</th><td>${formatKWD(e.transport)}</td><th style="text-align: right;">بدلات أخرى</th><td>${formatKWD(e.otherAllow)}</td></tr>
+                        <tr><th style="text-align: right; background: #e6fffa;">إجمالي الراتب الشهري</th><td style="font-weight: bold; font-size: 15px; background: #e6fffa;">${formatKWD(totalSal)}</td><th style="text-align: right;">رصيد الإجازات السنوي</th><td>${e.leaveBalance} يوم</td></tr>
+                    </table>
+
+                    <div style="display: flex; justify-content: space-between; margin-top: 50px; padding-top: 20px;">
+                        <div style="text-align: center; width: 30%;"><p>توقيع الموظف</p><br><p>..............................</p></div>
+                        <div style="text-align: center; width: 30%;"><p>الشؤون الإدارية</p><br><p>..............................</p></div>
+                        <div style="text-align: center; width: 30%;"><p>اعتماد المدير العام</p><br><p>..............................</p></div>
+                    </div>
+                </div>
+            `;
+            triggerPrint(html);
+        }
+
+        // طباعة قسيمة راتب فردية (Payslip A4)
+        function printPayslipA4(empId) {
+            const key = getPeriodKey();
+            const sheet = db.payrolls[key] || [];
+            const row = sheet.find(r => r.empId === empId);
+            if (!row) return;
+
+            const totalEarn = row.basic + row.allowances + row.overtime;
+            const totalDed = row.deductions + row.loanDeduction;
+            const net = totalEarn - totalDed;
+
+            const html = `
+                <div dir="rtl" style="font-family: 'Tajawal', sans-serif; padding: 25px; border: 2px solid #102a43; border-radius: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #102a43; padding-bottom: 15px; margin-bottom: 20px;">
+                        <div>
+                            <h1 style="margin: 0; font-size: 20px; color: #102a43;">${row.company}</h1>
+                            <p style="margin: 4px 0 0; color: #486581; font-size: 13px;">قسيمة راتب شهرية (Salary Payslip)</p>
+                        </div>
+                        <div style="text-align: left;">
+                            <span style="background: #102a43; color: white; padding: 5px 12px; border-radius: 6px; font-weight: bold;">فترة الراتب: ${key}</span>
+                        </div>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <tr><th style="width: 20%; text-align: right;">اسم الموظف</th><td style="font-weight: bold;">${row.empName}</td><th style="width: 20%; text-align: right;">الرقم الوظيفي</th><td>#${row.empCode}</td></tr>
+                        <tr><th style="text-align: right;">المسمى الوظيفي</th><td>${row.title}</td><th style="text-align: right;">تاريخ الإصدار</th><td>${new Date().toLocaleDateString('ar-KW')}</td></tr>
+                    </table>
+
+                    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+                        <table style="width: 50%; border-collapse: collapse;">
+                            <thead><tr><th colspan="2" style="background: #e6fffa; color: #065f46;">أولاً: المستحقات (Earnings)</th></tr></thead>
+                            <tbody>
+                                <tr><td>الراتب الأساسي</td><td style="font-weight: bold;">${formatKWD(row.basic)}</td></tr>
+                                <tr><td>البدلات الثابتة</td><td style="font-weight: bold;">${formatKWD(row.allowances)}</td></tr>
+                                <tr><td>إضافي ومكافآت</td><td style="font-weight: bold;">${formatKWD(row.overtime)}</td></tr>
+                                <tr style="background: #f8fafc;"><th>إجمالي المستحقات</th><th>${formatKWD(totalEarn)}</th></tr>
+                            </tbody>
+                        </table>
+
+                        <table style="width: 50%; border-collapse: collapse;">
+                            <thead><tr><th colspan="2" style="background: #fff1f2; color: #9f1239;">ثانياً: الاستقطاعات (Deductions)</th></tr></thead>
+                            <tbody>
+                                <tr><td>خصومات / غياب</td><td style="font-weight: bold;">${formatKWD(row.deductions)}</td></tr>
+                                <tr><td>قسط سلفة / عهدة</td><td style="font-weight: bold;">${formatKWD(row.loanDeduction)}</td></tr>
+                                <tr><td>استقطاعات أخرى</td><td style="font-weight: bold;">0.000 د.ك</td></tr>
+                                <tr style="background: #f8fafc;"><th>إجمالي الاستقطاعات</th><th>${formatKWD(totalDed)}</th></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="background: #102a43; color: white; padding: 15px 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+                        <span style="font-size: 16px; font-weight: bold;">صافي الراتب المستحق للدفع:</span>
+                        <span style="font-size: 22px; font-weight: bold; color: #fbbf24;">${formatKWD(net)}</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; margin-top: 40px;">
+                        <div style="text-align: center; width: 40%;"><p>توقيع المستلم (الموظف)</p><br><p>..............................</p></div>
+                        <div style="text-align: center; width: 40%;"><p>اعتماد المحاسبة / الإدارة</p><br><p>..............................</p></div>
+                    </div>
+                </div>
+            `;
+            triggerPrint(html);
+        }
+
+        // طباعة كشف الرواتب المجمع A4
+        function printFullPayrollA4() {
+            const key = getPeriodKey();
+            let sheet = db.payrolls[key] || [];
+            const validEmpIds = new Set(db.employees.map(e => e.id));
+            sheet = sheet.filter(r => validEmpIds.has(r.empId));
+
+            const compTitle = db.settings.selectedCompany === 'ALL' ? 'جميع الشركات والفروع' : db.settings.selectedCompany;
+            if (db.settings.selectedCompany !== 'ALL') {
+                sheet = sheet.filter(r => r.company === db.settings.selectedCompany);
+            }
+
+            let rowsHtml = '';
+            let sumBasic = 0, sumAllow = 0, sumOver = 0, sumDed = 0, sumLoan = 0, sumNet = 0;
+
+            sheet.forEach((r, i) => {
+                const net = r.basic + r.allowances + r.overtime - r.deductions - r.loanDeduction;
+                sumBasic += r.basic; sumAllow += r.allowances; sumOver += r.overtime;
+                sumDed += r.deductions; sumLoan += r.loanDeduction; sumNet += net;
+
+                rowsHtml += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td style="font-weight: bold;">${r.empName}</td>
+                        <td>${r.basic.toFixed(3)}</td>
+                        <td>${r.allowances.toFixed(3)}</td>
+                        <td>${r.overtime.toFixed(3)}</td>
+                        <td>${r.deductions.toFixed(3)}</td>
+                        <td>${r.loanDeduction.toFixed(3)}</td>
+                        <td style="font-weight: bold; background: #f0fdf4;">${net.toFixed(3)}</td>
+                        <td style="width: 90px;"></td>
+                    </tr>
+                `;
+            });
+
+            const html = `
+                <div dir="rtl" style="font-family: 'Tajawal', sans-serif; padding: 10px;">
+                    <div style="text-align: center; border-bottom: 2px solid #102a43; padding-bottom: 12px; margin-bottom: 15px;">
+                        <h1 style="margin: 0; font-size: 20px; color: #102a43;">${compTitle}</h1>
+                        <h2 style="margin: 5px 0 0; font-size: 16px; color: #334e68;">كشف مسير الرواتب الشهري المجمع — فترة (${key})</h2>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 11px;">
+                        <thead>
+                            <tr>
+                                <th>م</th>
+                                <th>اسم الموظف</th>
+                                <th>الأساسي</th>
+                                <th>البدلات</th>
+                                <th>إضافي</th>
+                                <th>خصومات</th>
+                                <th>قسط سلفة</th>
+                                <th>صافي الراتب (د.ك)</th>
+                                <th>توقيع الاستلام</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                            <tr style="font-weight: bold; background: #e2e8f0;">
+                                <td colspan="2">الإجمالي الكلي</td>
+                                <td>${sumBasic.toFixed(3)}</td>
+                                <td>${sumAllow.toFixed(3)}</td>
+                                <td>${sumOver.toFixed(3)}</td>
+                                <td>${sumDed.toFixed(3)}</td>
+                                <td>${sumLoan.toFixed(3)}</td>
+                                <td>${sumNet.toFixed(3)} د.ك</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="display: flex; justify-content: space-between; margin-top: 40px;">
+                        <div style="text-align: center; width: 30%;"><p>إعداد المحاسب</p><br><p>.......................</p></div>
+                        <div style="text-align: center; width: 30%;"><p>مراجعة الشؤون الإدارية</p><br><p>.......................</p></div>
+                        <div style="text-align: center; width: 30%;"><p>اعتماد المدير العام</p><br><p>.......................</p></div>
+                    </div>
+                </div>
+            `;
+            triggerPrint(html);
+        }
+
+        // طباعة كشف عهدة موظف A4
+        function printCustodyStatementA4(custodyId) {
+            const c = db.custodies.find(item => item.id === custodyId);
+            if (!c) return;
+            const emp = db.employees.find(e => e.id === c.empId);
+            const rem = Math.max(0, c.amount - c.paid);
+
+            const html = `
+                <div dir="rtl" style="font-family: 'Tajawal', sans-serif; padding: 25px; border: 2px solid #102a43; border-radius: 12px;">
+                    <div style="text-align: center; border-bottom: 2px solid #102a43; padding-bottom: 15px; margin-bottom: 20px;">
+                        <h1 style="margin: 0; font-size: 20px; color: #102a43;">${emp ? emp.company : 'إدارة شؤون الموظفين'}</h1>
+                        <h2 style="margin: 6px 0 0; font-size: 16px; color: #486581;">إقرار استلام عهدة مالية / سلفة وكشف سداد</h2>
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
+                        <tr><th style="width: 30%; text-align: right;">اسم الموظف المستلم</th><td style="font-weight: bold;">${emp ? emp.name : '-'}</td></tr>
+                        <tr><th style="text-align: right;">الرقم الوظيفي / البطاقة المدنية</th><td>#${emp ? emp.code : '-'} / ${emp ? emp.civilId : '-'}</td></tr>
+                        <tr><th style="text-align: right;">بيان العهدة / السلفة</th><td>${c.title}</td></tr>
+                        <tr><th style="text-align: right;">تاريخ الاستلام</th><td>${c.date}</td></tr>
+                        <tr><th style="text-align: right;">إجمالي مبلغ العهدة</th><td style="font-weight: bold;">${formatKWD(c.amount)}</td></tr>
+                        <tr><th style="text-align: right;">قيمة القسط الشهري المتفق عليه</th><td>${formatKWD(c.installment)}</td></tr>
+                        <tr><th style="text-align: right;">إجمالي المبالغ المسددة حتى تاريخه</th><td style="color: #065f46; font-weight: bold;">${formatKWD(c.paid)}</td></tr>
+                        <tr style="background: #fffbeb;"><th style="text-align: right;">الرصيد المتبقي بذمة الموظف</th><td style="font-weight: bold; font-size: 16px;">${formatKWD(rem)}</td></tr>
+                    </table>
+                    <p style="font-size: 13px; line-height: 1.8; margin-bottom: 40px;">
+                        أقر أنا الموقع أدناه باستلامي المبلغ الموضح أعلاه كعهدة / سلفة، وأوافق على استقطاع القسط الشهري من راتبي الشهري أو تسويته عند انتهاء الخدمة وفق الأنظمة المتبعة.
+                    </p>
+                    <div style="display: flex; justify-content: space-between;">
+                        <div style="text-align: center; width: 40%;"><p>توقيع الموظف المستلم</p><br><p>..............................</p></div>
+                        <div style="text-align: center; width: 40%;"><p>اعتماد الإدارة المالية</p><br><p>..............................</p></div>
+                    </div>
+                </div>
+            `;
+            triggerPrint(html);
+        }
+
+        // طباعة بيان تصفية ومخالصة نهاية الخدمة A4
+        function printEosStatementA4() {
+            const name = document.getElementById('eos-emp-name').value || 'غير محدد';
+            const start = document.getElementById('eos-start-date').value || '-';
+            const end = document.getElementById('eos-end-date').value || '-';
+            const duration = document.getElementById('eos-duration-badge').textContent;
+            const salary = formatKWD(document.getElementById('eos-salary').value);
+            const first5 = document.getElementById('eos-first5-val').textContent;
+            const after5 = document.getElementById('eos-after5-val').textContent;
+            const ratio = document.getElementById('eos-ratio-text').textContent;
+            const netGratuity = document.getElementById('eos-gratuity-net').textContent;
+            const leavePay = document.getElementById('eos-leave-pay').textContent;
+            const deductions = document.getElementById('eos-deductions-val').textContent;
+            const grandTotal = document.getElementById('eos-grand-total').textContent;
+
+            const html = `
+                <div dir="rtl" style="font-family: 'Tajawal', sans-serif; padding: 25px; border: 2px solid #102a43; border-radius: 12px;">
+                    <div style="text-align: center; border-bottom: 2px solid #102a43; padding-bottom: 15px; margin-bottom: 20px;">
+                        <h1 style="margin: 0; font-size: 20px; color: #102a43;">بيان تصفية مستحقات ومكافأة نهاية الخدمة</h1>
+                        <p style="margin: 5px 0 0; font-size: 13px; color: #486581;">معد وفق أحكام قانون العمل في القطاع الأهلي الكويتي</p>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <tr><th style="width: 30%; text-align: right;">اسم الموظف</th><td style="font-weight: bold;">${name}</td></tr>
+                        <tr><th style="text-align: right;">تاريخ بداية العمل</th><td>${start}</td></tr>
+                        <tr><th style="text-align: right;">تاريخ انتهاء الخدمة</th><td>${end}</td></tr>
+                        <tr><th style="text-align: right;">إجمالي مدة الخدمة</th><td style="font-weight: bold;">${duration}</td></tr>
+                        <tr><th style="text-align: right;">الراتب الشامل المحتسب</th><td>${salary}</td></tr>
+                    </table>
+
+                    <h3 style="background: #f0f4f8; padding: 8px 12px; border-right: 4px solid #102a43; margin-bottom: 12px;">تفاصيل احتساب المستحقات</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
+                        <tr><td style="width: 65%;">مكافأة السنوات الخمس الأولى (15 يوم عن كل سنة)</td><td style="font-weight: bold;">${first5}</td></tr>
+                        <tr><td>مكافأة ما زاد عن 5 سنوات (30 يوم عن كل سنة)</td><td style="font-weight: bold;">${after5}</td></tr>
+                        <tr><td>نسبة الاستحقاق المطبقة</td><td>${ratio}</td></tr>
+                        <tr style="background: #f8fafc;"><th>صافي مكافأة نهاية الخدمة</th><th>${netGratuity}</th></tr>
+                        <tr><td>يضاف: بدل رصيد الإجازات غير المستنفدة</td><td style="color: #065f46; font-weight: bold;">${leavePay}</td></tr>
+                        <tr><td>يخصم: رصيد العُهد والسلف المتبقية</td><td style="color: #9f1239; font-weight: bold;">${deductions}</td></tr>
+                        <tr style="background: #102a43; color: white;"><th style="font-size: 15px;">صافي المبلغ الإجمالي المستحق للموظف</th><th style="font-size: 16px; color: #fbbf24;">${grandTotal}</th></tr>
+                    </table>
+
+                    <p style="font-size: 12px; line-height: 1.7; margin-bottom: 35px;">
+                        <strong>إقرار مخالصة:</strong> أقر أنا الموظف المذكور أعلاه باستلامي كافة مستحقاتي المالية ومكافأة نهاية الخدمة وبدل الإجازات عن كامل مدة عملي لدى الشركة، وتعتبر هذه المخالصة نهائية ومبرئة لذمة الشركة من أي مطالبات مالية أو عمالية حالية أو مستقبلية.
+                    </p>
+
+                    <div style="display: flex; justify-content: space-between;">
+                        <div style="text-align: center; width: 30%;"><p>توقيع الموظف (المقر)</p><br><p>.......................</p></div>
+                        <div style="text-align: center; width: 30%;"><p>المحاسبة والموارد البشرية</p><br><p>.......................</p></div>
+                        <div style="text-align: center; width: 30%;"><p>اعتماد المدير العام</p><br><p>.......................</p></div>
+                    </div>
+                </div>
+            `;
+            triggerPrint(html);
+        }
+
+        // ================= تهيئة التشغيل =================
+        function initAppUI() {
+            populateCompanySelects();
+            // ضبط الشهر الحالي افتراضياً في الرواتب
+            const now = new Date();
+            document.getElementById('payroll-month').value = now.getMonth() + 1;
+            document.getElementById('payroll-year').value = now.getFullYear();
+
+            updateDashboard();
+            renderEmployeesTable();
+            loadPayrollForPeriod();
+            renderLeavesTable();
+            renderCustodyTable();
+            initEosSection();
+            renderSettings();
+            lucide.createIcons();
+        }
+
+        window.onload = function() {
+            loadDB();
+            lucide.createIcons();
+            if (!db.settings.lockEnabled) {
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+                initAppUI();
+            }
+        };
+    </script>
+</body>
+</html>
